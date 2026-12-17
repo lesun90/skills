@@ -16,9 +16,9 @@ cleanup() {
 trap cleanup EXIT
 
 sync_vendor() {
-    local name="$1" repo="$2" source_path="$3"
+    local name="$1" repo="$2" source_path="$3" only="$4"
     local clone_dir="$tmpdir/$name"
-    local source_dir target_dir skill_dir skill_name
+    local source_dir target_dir skill_dir skill_name allowed
 
     if [[ -z "$name" || -z "$repo" || -z "$source_path" ]]; then
         echo "error: invalid vendor config for $name" >&2
@@ -47,9 +47,20 @@ sync_vendor() {
         return 0
     fi
 
+    # Normalize "a, b" to " a b " so names can be matched as whole words.
+    allowed=" $(printf '%s' "$only" | tr -s ', \t' ' ') "
+
+    for skill_name in $allowed; do
+        if [[ ! -f "$source_dir/$skill_name/SKILL.md" ]]; then
+            echo "error: skill '$skill_name' listed in only not found for vendor $name" >&2
+            exit 1
+        fi
+    done
+
     for skill_dir in "$source_dir"/*/; do
         [[ -d "$skill_dir" ]] || continue
         skill_name="$(basename "$skill_dir")"
+        [[ -z "$only" || "$allowed" == *" $skill_name "* ]] || continue
 
         if [[ ! -f "$skill_dir/SKILL.md" ]]; then
             echo "warning: skipping $skill_name from $name, no SKILL.md" >&2
@@ -86,12 +97,13 @@ sync_current_vendor() {
         exit 1
     fi
 
-    sync_vendor "$current_name" "$current_repo" "${current_path:-skills}"
+    sync_vendor "$current_name" "$current_repo" "${current_path:-skills}" "${current_only:-}"
 }
 
 current_name=""
 current_repo=""
 current_path=""
+current_only=""
 
 while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
     line="$(trim "$(strip_comment "$raw_line")")"
@@ -102,6 +114,7 @@ while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
         current_name="${BASH_REMATCH[1]}"
         current_repo=""
         current_path=""
+        current_only=""
         continue
     fi
 
@@ -121,6 +134,7 @@ while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
     case "$key" in
         repo) current_repo="$value" ;;
         path) current_path="$value" ;;
+        only) current_only="$value" ;;
         *) echo "error: unknown vendor setting for $current_name: $key" >&2; exit 1 ;;
     esac
 done < "$VENDOR_SOURCES"

@@ -262,6 +262,60 @@ test_inline_comments_and_spacing_are_allowed() {
 
 run_test "comments and flexible spacing are allowed" test_inline_comments_and_spacing_are_allowed
 
+add_vendor_skill() {
+    local dir="$1" skill="$2" content="$3"
+    mkdir -p "$dir/skills/$skill"
+    printf '%s\n' "$content" > "$dir/skills/$skill/SKILL.md"
+    git -C "$dir" add .
+    git -C "$dir" commit -q -m "add $skill"
+}
+
+test_only_limits_synced_skills() {
+    local tmp="$1"
+    local project="$tmp/project"
+    local vendor_a="$tmp/vendor-a"
+    local vendor_b="$tmp/vendor-b"
+    local manifest="$tmp/sources.conf"
+    mkdir -p "$project/skills"
+    make_vendor_repo "$vendor_a" alpha "alpha content"
+    add_vendor_skill "$vendor_a" beta "beta content"
+    add_vendor_skill "$vendor_a" alpha-extra "extra content"
+    make_vendor_repo "$vendor_b" gamma "gamma content"
+    write_vendor_config "$manifest" a "$vendor_a" skills
+    printf 'only = alpha, beta\n' >> "$manifest"
+    write_vendor_config "$manifest" b "$vendor_b" skills
+
+    local output exit_code
+    output=$(run_sync "$project" "$manifest") && exit_code=$? || exit_code=$?
+
+    assert_exit 0 "$exit_code" || return 1
+    assert_file_exists "$project/skills/alpha/SKILL.md" || return 1
+    assert_file_exists "$project/skills/beta/SKILL.md" || return 1
+    assert_file_not_exists "$project/skills/alpha-extra" || return 1
+    assert_file_exists "$project/skills/gamma/SKILL.md" || return 1
+}
+
+run_test "only limits a vendor to the listed skills" test_only_limits_synced_skills
+
+test_only_with_missing_skill_fails() {
+    local tmp="$1"
+    local project="$tmp/project"
+    local vendor="$tmp/vendor"
+    local manifest="$tmp/sources.conf"
+    mkdir -p "$project/skills"
+    make_vendor_repo "$vendor" alpha "alpha content"
+    write_vendor_config "$manifest" vendor "$vendor" skills
+    printf 'only = alpha, renamed\n' >> "$manifest"
+
+    local output exit_code
+    output=$(run_sync "$project" "$manifest") && exit_code=$? || exit_code=$?
+
+    assert_exit 1 "$exit_code" || return 1
+    assert_contains "'renamed'" "$output" || return 1
+}
+
+run_test "fails when an only entry is missing upstream" test_only_with_missing_skill_fails
+
 echo ""
 echo "Results: $PASS passed, $FAIL failed"
 [[ $FAIL -eq 0 ]]

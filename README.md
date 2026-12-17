@@ -57,19 +57,9 @@ agent skills. A cache with tracked local edits is never forcibly reset.
 
 | Skill | What it covers |
 |-------|---------------|
-| `brainstorming` | Structured ideation before starting implementation |
-| `dispatching-parallel-agents` | Running subagents concurrently for independent tasks |
-| `executing-plans` | Following implementation plans task-by-task with review |
-| `finishing-a-development-branch` | Pre-PR checklist for branches |
 | `receiving-code-review` | How to respond to and act on code review feedback |
 | `requesting-code-review` | How to request and frame a code review |
-| `subagent-driven-development` | Full development workflow using subagents |
 | `systematic-debugging` | Root-cause tracing, condition-based waiting, defense-in-depth |
-| `test-driven-development` | RED-GREEN-REFACTOR discipline with anti-rationalization guardrails |
-| `using-git-worktrees` | Parallel work across branches without stashing |
-| `using-superpowers` | How agents discover and invoke skills |
-| `verification-before-completion` | Checklist before declaring any task done |
-| `writing-skills` | TDD-based process for creating and testing new skills |
 
 ## Repo layout
 
@@ -95,8 +85,7 @@ bash tests/run_tests.sh
 ## Adding a repository skill
 
 1. Create `skills/<skill-name>/SKILL.md` with YAML frontmatter (`name`, `description`)
-2. Follow the `writing-skills` skill for the full TDD-based authoring process
-3. Run `~/install.sh` in any project to pick up the new skill
+2. Run `~/install.sh` in any project to pick up the new skill
 
 ## Adding a project-local skill
 
@@ -129,23 +118,17 @@ Configured vendors live in `vendors/sources.conf`:
 ```ini
 [superpowers]
 repo = https://github.com/obra/superpowers.git
-
-[taste-skill]
-repo = https://github.com/Leonxlnx/taste-skill
-
-[ui-ux-pro-max-skill]
-repo = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-path = .claude/skills
-
-[stop-slop]
-repo = https://github.com/hardikpandya/stop-slop
-path = .
+only = receiving-code-review, requesting-code-review, systematic-debugging
 ```
 
 Syncing is vendor-authoritative: matching local skill directories are overwritten,
-and vendor-only skills are added into local `skills/`. Add another vendor by adding a row to
-`vendors/sources.conf`. `path` defaults to `skills` when omitted. Use `path = .`
-for repositories that put `SKILL.md` at the repository root.
+and vendor-only skills are added into local `skills/`. Set `only` to a
+comma-separated list of skill names to sync just those; without it, every skill
+the vendor publishes is synced. The sync fails if a listed skill no longer exists
+upstream. To drop a vendor skill, remove it from `only` and delete its directory.
+Add another vendor by adding a block to `vendors/sources.conf`. `path` defaults
+to `skills` when omitted. Use `path = .` for repositories that put `SKILL.md` at
+the repository root.
 
 The GitHub Action `Sync vendor skills` runs weekly, after changes to
 `vendors/sources.conf` land on the default branch, and can also be started

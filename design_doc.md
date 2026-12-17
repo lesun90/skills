@@ -204,23 +204,16 @@ vendor:
 ```ini
 [superpowers]
 repo = https://github.com/obra/superpowers.git
-
-[taste-skill]
-repo = https://github.com/Leonxlnx/taste-skill
-
-[ui-ux-pro-max-skill]
-repo = https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-path = .claude/skills
-
-[stop-slop]
-repo = https://github.com/hardikpandya/stop-slop
-path = .
+only = receiving-code-review, requesting-code-review, systematic-debugging
 ```
 
-The default vendor is `obra/superpowers`, syncing its `skills/` directory into
-this repo's `skills/` directory. Every vendor sync targets local `skills/`.
+The only configured vendor is `obra/superpowers`, syncing three skills from its
+`skills/` directory into this repo's `skills/` directory. Every vendor sync targets local `skills/`.
 Syncing is vendor-authoritative: matching local skill directories are removed
-and replaced, and new vendor skills are added. `path` defaults to `skills` when
+and replaced, and new vendor skills are added. `only` restricts a vendor to a
+comma-separated list of skill names, and the sync fails if a listed name is
+missing upstream. Removing a name from `only` does not delete the local
+directory. `path` defaults to `skills` when
 omitted. Vendors with a root-level `SKILL.md` use `path = .` and are synced into
 `skills/<vendor-name>/`.
 
