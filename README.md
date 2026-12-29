@@ -7,7 +7,7 @@ A personal skill library for AI coding agents. Skills are reference guides that 
 ## Bootstrap (once per machine)
 
 ```bash
-curl -sL https://raw.githubusercontent.com/lesun90/skills/main/install.sh -o ~/install.sh
+curl -sL https://raw.githubusercontent.com/lesun90/skills/master/install.sh -o ~/install.sh
 chmod +x ~/install.sh
 ```
 

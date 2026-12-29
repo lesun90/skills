@@ -4,7 +4,7 @@ set -euo pipefail
 SKILLS_REPO="${SKILLS_REPO:-https://github.com/lesun90/skills.git}"
 SKILLS_CACHE="${SKILLS_CACHE:-$HOME/.local/share/skills}"
 SKILLS_INSTALL_MODE="${SKILLS_INSTALL_MODE:-symlink}"
-INSTALL_SCRIPT_URL="${INSTALL_SCRIPT_URL:-https://raw.githubusercontent.com/lesun90/skills/main/install.sh}"
+INSTALL_SCRIPT_URL="${INSTALL_SCRIPT_URL:-https://raw.githubusercontent.com/lesun90/skills/master/install.sh}"
 AGENT="all"
 agent_set=false
 
@@ -137,7 +137,7 @@ sync_cache() {
     elif ! git -C "$SKILLS_CACHE" fetch --quiet origin 2>/dev/null; then
         echo "warning: could not reach remote, using cached copy" >&2
     else
-        upstream=$(git -C "$SKILLS_CACHE" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo "origin/main")
+        upstream=$(git -C "$SKILLS_CACHE" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo "origin/master")
         git -C "$SKILLS_CACHE" reset --hard "$upstream" --quiet
     fi
 }
